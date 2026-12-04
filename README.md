@@ -139,6 +139,17 @@ Projects with `'syntax' => 'pt'` (LTE 1.4) can write `@se`, `@paracada`, `@secao
 
 ---
 
+## Luany em Português — `.lphp` (experimental)
+
+PHP with Portuguese keywords (`se`, `paracada`, `retornar`, `classe`…), compiled by [`luany/lphp`](https://github.com/luany-ecosystem/luany-lphp) into the `.php` next to each `.lphp`.
+
+- **Compiles as you type:** the `.lphp` is compiled into its `.php` (unsaved text included). Compile errors and warnings appear on the `.lphp` line.
+- **Your PHP language server does the rest:** completion, go to definition, references, hover and signature help come from Intelephense or Phpactor through the generated `.php`, mapped back to the `.lphp` (lines are identical; columns are mapped).
+- **Explorer:** `.lphp` files get the Luany "PT" icon; generated `.php` files are greyed with a **G** and nested under their `.lphp` (written once to the project's `.vscode/settings.json`). They stay visible on purpose: the language server must index them. Saving a hand edit to a generated `.php` shows a warning.
+- **Debugging (Xdebug):** a breakpoint set in a `.lphp` is mirrored to the same line of the `.php`. When it is hit, the debugger shows the `.php`.
+
+Requirements: `composer require luany/lphp` in the project, and PHP on the PATH, or set `luanyLphp.phpPath` (for example `C:\xampp\php\php.exe`). `luanyLphp.compilerPath` overrides `vendor/bin/lphp`.
+
 ## About Luany Template Engine
 
 LTE is the template engine of the Luany framework: `.lte` files are parsed by a hand-written scanner and compiled to cached PHP, with output escaped by default.
