@@ -5,6 +5,7 @@ const cp = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { parseAnnotations, findProjectRoot } = require('./src/annotations');
+const lphp = require('./src/lphp');
 
 /**
  * Luany LTE — editor diagnostics.
@@ -23,6 +24,8 @@ let warnedMissingCli = false;
 let warnedFailure = false;
 
 function activate(context) {
+    lphp.activate(context);   // .lphp files (Luany em Português, L4)
+
     collection = vscode.languages.createDiagnosticCollection('lte');
     output = vscode.window.createOutputChannel('Luany LTE');
     context.subscriptions.push(collection, output);

@@ -1,7 +1,7 @@
 {
   "name": "luany-lte",
   "displayName": "Luany Template Engine - LTE",
-  "description": "Luany Template Engine (.lte): syntax highlighting, errors in the editor, snippets, Emmet and the Luany file icon",
+  "description": "Luany Template Engine (.lte) and Luany em Português (.lphp): syntax highlighting, errors in the editor, snippets, Emmet, Luany file icons; for .lphp, completion, go to definition, hover and breakpoints through your PHP language server",
   "version": "1.3.1",
   "publisher": "luany",
   "license": "MIT",
@@ -35,7 +35,10 @@
     "template syntax highlighting",
     "mvc",
     "php snippets",
-    "luany framework"
+    "luany framework",
+    "lphp",
+    "português",
+    "portuguese"
   ],
   "icon": "icons/luany-icon.png",
   "contributes": {
@@ -54,6 +57,21 @@
           "light": "./icons/lte-file.png",
           "dark": "./icons/lte-file.png"
         }
+      },
+      {
+        "id": "lphp",
+        "aliases": [
+          "PHP em português (.lphp)",
+          "lphp"
+        ],
+        "extensions": [
+          ".lphp"
+        ],
+        "configuration": "./lphp-language-configuration.json",
+        "icon": {
+          "light": "./icons/lphp-file.png",
+          "dark": "./icons/lphp-file.png"
+        }
       }
     ],
     "grammars": [
@@ -68,6 +86,21 @@
           "meta.embedded.echo.lte": "php",
           "meta.embedded.raw.lte": "php"
         }
+      },
+      {
+        "language": "lphp",
+        "scopeName": "source.lphp",
+        "path": "./syntaxes/lphp.tmLanguage.json",
+        "embeddedLanguages": {
+          "source.php": "php"
+        }
+      },
+      {
+        "scopeName": "lphp.keywords.injection",
+        "path": "./syntaxes/lphp.injection.json",
+        "injectTo": [
+          "source.lphp"
+        ]
       }
     ],
     "snippets": [
@@ -113,13 +146,39 @@
           "type": "string",
           "default": "",
           "description": "Path to the luany executable. Empty: vendor/bin/luany in the project, then `luany` on PATH."
+        },
+        "luanyLphp.phpPath": {
+          "type": "string",
+          "default": "php",
+          "description": "PHP executable used to compile .lphp files (e.g. C:\\\\xampp\\\\php\\\\php.exe on Windows)."
+        },
+        "luanyLphp.compilerPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the lphp compiler. Empty: vendor/bin/lphp in the project (composer require luany/lphp)."
         }
       }
-    }
+    },
+    "colors": [
+      {
+        "id": "luanyLphp.generatedForeground",
+        "description": "Explorer colour of .php files generated from a .lphp.",
+        "defaults": {
+          "dark": "disabledForeground",
+          "light": "disabledForeground",
+          "highContrast": "disabledForeground"
+        }
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "lphp"
+      }
+    ]
   },
   "scripts": {
     "fetch-grammars": "sh scripts/fetch-grammars.sh",
-    "test": "node --test test/unit/annotations.test.js && vscode-tmgrammar-test -g test/grammars/html.tmLanguage.json -g test/grammars/php.tmLanguage.json -g test/grammars/php-html.tmLanguage.json -g test/grammars/css.tmLanguage.json -g test/grammars/JavaScript.tmLanguage.json -g syntaxes/lte.tmLanguage.json \"test/cases/*.test.lte\"",
+    "test": "node --test test/unit/annotations.test.js test/unit/lphp-map.test.js && vscode-tmgrammar-test -g test/grammars/html.tmLanguage.json -g test/grammars/php.tmLanguage.json -g test/grammars/php-html.tmLanguage.json -g test/grammars/css.tmLanguage.json -g test/grammars/JavaScript.tmLanguage.json -g syntaxes/lte.tmLanguage.json \"test/cases/*.test.lte\"",
     "package": "vsce package --no-dependencies"
   },
   "devDependencies": {
@@ -129,6 +188,8 @@
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:lte",
-    "workspaceContains:**/*.lte"
+    "workspaceContains:**/*.lte",
+    "onLanguage:lphp",
+    "workspaceContains:**/*.lphp"
   ]
 }
