@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## [Unreleased]
+## [1.4.0] — 2026-12-04
 
 ### Added
 - **`.lphp` files** (Luany em Português, L4 — experimental; needs `luany/lphp` in the project): language, icon and highlighting for the Portuguese keywords; compiles as you type into the `.php` next to it, with compile errors and warnings on the `.lphp`; completion, go to definition, references, hover and signature help through the PHP language server (Intelephense, Phpactor) on the generated `.php`; its diagnostics shown on the `.lphp`; generated `.php` files marked **G** and nested under their `.lphp`, with a warning when one is edited by hand; breakpoints in a `.lphp` mirrored to the `.php` for Xdebug. Settings `luanyLphp.phpPath` and `luanyLphp.compilerPath`.

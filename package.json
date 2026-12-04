@@ -2,7 +2,7 @@
   "name": "luany-lte",
   "displayName": "Luany Template Engine - LTE",
   "description": "Luany Template Engine (.lte) and Luany em Português (.lphp): syntax highlighting, errors in the editor, snippets, Emmet, Luany file icons; for .lphp, completion, go to definition, hover and breakpoints through your PHP language server",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "publisher": "luany",
   "license": "MIT",
   "repository": {
