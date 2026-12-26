@@ -1,5 +1,9 @@
 # Luany LTE — VS Code Extension
 
+[![Marketplace](https://img.shields.io/visual-studio-marketplace/v/luany.luany-lte?label=marketplace)](https://marketplace.visualstudio.com/items?itemName=luany.luany-lte) [![CI](https://github.com/luany-ecosystem/luany-lte-vscode/actions/workflows/ci.yml/badge.svg)](https://github.com/luany-ecosystem/luany-lte-vscode/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/luany-ecosystem/luany-lte-vscode)](LICENSE)
+
+**Documentation:** [docs.luany.dev](https://docs.luany.dev) (English · Português)
+
 Official Visual Studio Code extension for **Luany Template Engine (LTE)**.
 
 Provides syntax highlighting, embedded language support, and smart snippets for `.lte` files.
@@ -48,8 +52,6 @@ Command palette: **Luany LTE: Validate views**.
 | `luanyLte.validate.enabled` | `true` | Turn editor validation on/off |
 | `luanyLte.validate.bootApp` | `false` | Boot the app so provider-registered directives are known (slower) |
 | `luanyLte.cliPath` | `""` | `luany` executable; empty = `vendor/bin/luany`, then `luany` on PATH |
-
-
 
 ### Conditionals
 `@if` `@elseif` `@else` `@endif`
