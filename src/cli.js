@@ -52,9 +52,9 @@ function resolveCli({ root, cliPath = '', phpPath = '', env, exists, platform })
         childEnv[key] = p.dirname(php) + (win ? ';' : ':') + (env[key] || '');
     }
     // A .bat or .cmd only runs through the shell, which needs the quotes.
-    const run = (file) => win && !/\.exe$/i.test(file)
-        ? { file: `"${file}"`, args: [], env: childEnv, shell: true }
-        : { file, args: [], env: childEnv, shell: false };
+    const run = (file, args = []) => win && !/\.exe$/i.test(file)
+        ? { file: `"${file}"`, args, env: childEnv, shell: true }
+        : { file, args, env: childEnv, shell: false };
 
     if (cliPath) {
         const inProject = p.join(root, cliPath);
@@ -63,7 +63,7 @@ function resolveCli({ root, cliPath = '', phpPath = '', env, exists, platform })
     }
     if (exists(p.join(root, 'vendor', 'bin', 'luany'))) {
         // Relative to the project, where the command runs.
-        return php ? { file: php, args: ['vendor/bin/luany'], env: childEnv, shell: false } : { missing: 'php' };
+        return php ? run(php, ['vendor/bin/luany']) : { missing: 'php' };
     }
 
     const global = which('luany', sys)

@@ -23,6 +23,15 @@ test('Windows: XAMPP is used when PATH has no PHP, and its folder goes into PATH
     assert.strictEqual(cli.env.PATH, undefined);
 });
 
+test('Windows: a php.bat runs through the shell, quoted', () => {
+    const bat = 'C:\\bin dir\\php.bat';
+    const expected = [`"${bat}"`, ['vendor/bin/luany'], true];
+    const onPath = windows([LOCAL, bat], { Path: 'C:\\bin dir' });
+    const setting = windows([LOCAL, bat], { Path: '' }, { phpPath: bat });
+    assert.deepStrictEqual([onPath.file, onPath.args, onPath.shell], expected);
+    assert.deepStrictEqual([setting.file, setting.args, setting.shell], expected);
+});
+
 test('the phpPath setting wins', () => {
     assert.strictEqual(windows([LOCAL, XAMPP], { Path: '' }, { phpPath: 'E:\\php.exe' }).file, 'E:\\php.exe');
 });

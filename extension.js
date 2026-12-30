@@ -126,13 +126,7 @@ function validate(root, manual = false) {
         fullArgs.push('--no-app');
     }
 
-    cp.execFile(cli.file, fullArgs, {
-        cwd: root,
-        timeout: 30000,
-        windowsHide: true,
-        shell: cli.shell,
-        env: { ...cli.env, NO_COLOR: '1' },
-    }, (error, stdout, stderr) => {
+    const done = (error, stdout, stderr) => {
         running.delete(root);
         if (pending.delete(root)) {
             debounce(root, () => validate(root));
@@ -199,7 +193,19 @@ function validate(root, manual = false) {
                 4000
             );
         }
-    });
+    };
+
+    try {
+        cp.execFile(cli.file, fullArgs, {
+            cwd: root,
+            timeout: 30000,
+            windowsHide: true,
+            shell: cli.shell,
+            env: { ...cli.env, NO_COLOR: '1' },
+        }, done);
+    } catch (error) {
+        done(error, '', '');   // some errors are thrown, not given to the callback
+    }
 }
 
 function deactivate() {
