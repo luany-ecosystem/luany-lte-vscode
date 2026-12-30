@@ -4,7 +4,8 @@ const vscode = require('vscode');
 const cp = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { parseAnnotations, findProjectRoot } = require('./src/annotations');
+const { parseAnnotations, findProjectRoot, underline } = require('./src/annotations');
+const { resolveCli } = require('./src/cli');
 
 /**
  * Luany LTE — editor diagnostics.
@@ -19,7 +20,7 @@ let output;
 const timers = new Map();
 const running = new Set();
 const pending = new Set();
-let warnedMissingCli = false;
+const warnedMissing = new Set();
 let warnedFailure = false;
 
 function activate(context) {
@@ -73,25 +74,30 @@ function debounce(key, fn) {
     }, 300));
 }
 
-function command(root) {
-    const configured = vscode.workspace.getConfiguration('luanyLte').get('cliPath', '').trim();
-    if (configured) {
-        return { file: configured, args: [] };
-    }
-    const local = path.join(root, 'vendor', 'bin', 'luany');
-    if (fs.existsSync(local)) {
-        return { file: 'php', args: [local] };
-    }
-    return { file: 'luany', args: [] };
-}
+const MISSING = {
+    php: {
+        message: 'Luany LTE: PHP was not found, so .lte files are not checked. Set the path of your php executable, for example C:\\xampp\\php\\php.exe.',
+        setting: 'luanyLte.phpPath',
+    },
+    cli: {
+        message: 'Luany LTE: the Luany CLI was not found, so .lte files are not checked. Install it with "composer global require luany/cli", or set its path.',
+        setting: 'luanyLte.cliPath',
+    },
+};
 
-/** The CLI could not be started at all (as opposed to failing while running). */
-function cliMissing(error, stderr) {
-    if (error.code === 'ENOENT' || error.code === 127) {
-        return true;
+/** Say once (always for the command) that PHP or the CLI is missing, with a button to the setting. */
+function warnMissing(what, manual) {
+    const { message, setting } = MISSING[what];
+    output.appendLine(`[view:check] ${message}`);
+    if (warnedMissing.has(what) && !manual) {
+        return;
     }
-    return process.platform === 'win32'
-        && /is not recognized as an internal or external command/i.test(String(stderr));
+    warnedMissing.add(what);
+    vscode.window.showWarningMessage(message, 'Open Settings').then((choice) => {
+        if (choice) {
+            vscode.commands.executeCommand('workbench.action.openSettings', setting);
+        }
+    });
 }
 
 function validate(root, manual = false) {
@@ -99,34 +105,35 @@ function validate(root, manual = false) {
         pending.add(root);   // re-run once the current check finishes
         return;
     }
-    running.add(root);
 
     const config = vscode.workspace.getConfiguration('luanyLte');
-    const { file, args } = command(root);
-    const fullArgs = [...args, 'view:check', '--format=github'];
+    const cli = resolveCli({
+        root,
+        cliPath: config.get('cliPath', '').trim(),
+        phpPath: config.get('phpPath', '').trim(),
+        env: process.env,
+        exists: (p) => fs.existsSync(p),
+        platform: process.platform,
+    });
+    if (cli.missing) {
+        warnMissing(cli.missing, manual);
+        return;
+    }
+
+    running.add(root);
+    const fullArgs = [...cli.args, 'view:check', '--format=github'];
     if (!config.get('validate.bootApp', false)) {
         fullArgs.push('--no-app');
     }
 
-    cp.execFile(file, fullArgs, {
-        cwd: root,
-        timeout: 30000,
-        windowsHide: true,
-        shell: process.platform === 'win32',
-        env: { ...process.env, NO_COLOR: '1' },
-    }, (error, stdout, stderr) => {
+    const done = (error, stdout, stderr) => {
         running.delete(root);
         if (pending.delete(root)) {
             debounce(root, () => validate(root));
         }
 
-        if (error && cliMissing(error, stderr)) {
-            if (!warnedMissingCli || manual) {
-                warnedMissingCli = true;
-                vscode.window.showWarningMessage(
-                    'Luany LTE: the Luany CLI was not found. Install it with "composer global require luany/cli" or set "luanyLte.cliPath".'
-                );
-            }
+        if (error && error.code === 'ENOENT') {
+            warnMissing(cli.args.length > 0 ? 'php' : 'cli', manual);
             return;
         }
 
@@ -135,17 +142,19 @@ function validate(root, manual = false) {
         // A failure without annotations is not "no problems": keep the current
         // diagnostics and say why (old CLI, broken app bootstrap, timeout…).
         if (error && problems.length === 0) {
-            const detail = String(stderr || stdout || error.message).trim();
+            const detail = String(stderr || stdout || error.message).replace(/\x1b\[[0-9;]*m/g, '').trim();
             output.appendLine(`[view:check] exit ${error.code ?? error.signal}: ${detail}`);
             if (/format|not defined|does not exist/i.test(detail)) {
                 output.appendLine('[view:check] Editor diagnostics need luany/cli >= 1.4 — run "composer global update luany/cli".');
             }
             if (manual || !warnedFailure) {
                 warnedFailure = true;
-                vscode.window.showWarningMessage('Luany LTE: view:check failed — see the "Luany LTE" output channel.');
+                vscode.window.showWarningMessage(`Luany LTE: .lte files are not checked. ${detail.split('\n')[0].replace(/^✗\s*/, '')}`);
             }
             return;
         }
+
+        output.appendLine(`[view:check] ${root}: ${problems.length} problem(s)`);
 
         // Replace this project's diagnostics.
         collection.forEach((uri) => {
@@ -155,11 +164,15 @@ function validate(root, manual = false) {
         });
 
         const byFile = new Map();
+        const lines = new Map();   // file → its lines
         for (const p of problems) {
             const line = p.line - 1;
-            const col = p.column - 1;
+            if (!lines.has(p.file)) {
+                lines.set(p.file, fs.existsSync(p.file) ? fs.readFileSync(p.file, 'utf8').split(/\r?\n/) : []);
+            }
+            const [start, end] = underline(lines.get(p.file)[line] || '', p.column - 1);
             const diagnostic = new vscode.Diagnostic(
-                new vscode.Range(line, col, line, col + 1),
+                new vscode.Range(line, start, line, end),
                 p.message,
                 vscode.DiagnosticSeverity.Error
             );
@@ -180,7 +193,19 @@ function validate(root, manual = false) {
                 4000
             );
         }
-    });
+    };
+
+    try {
+        cp.execFile(cli.file, fullArgs, {
+            cwd: root,
+            timeout: 30000,
+            windowsHide: true,
+            shell: cli.shell,
+            env: { ...cli.env, NO_COLOR: '1' },
+        }, done);
+    } catch (error) {
+        done(error, '', '');   // some errors are thrown, not given to the callback
+    }
 }
 
 function deactivate() {

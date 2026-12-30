@@ -112,14 +112,19 @@
         "luanyLte.cliPath": {
           "type": "string",
           "default": "",
-          "description": "Path to the luany executable. Empty: vendor/bin/luany in the project, then `luany` on PATH."
+          "description": "Path to the luany executable, absolute or relative to the project. Empty: vendor/bin/luany in the project, then the global one."
+        },
+        "luanyLte.phpPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the PHP executable (e.g. C:\\xampp\\php\\php.exe on Windows). Empty: php on PATH, then the one of XAMPP."
         }
       }
     }
   },
   "scripts": {
     "fetch-grammars": "sh scripts/fetch-grammars.sh",
-    "test": "node --test test/unit/annotations.test.js && vscode-tmgrammar-test -g test/grammars/html.tmLanguage.json -g test/grammars/php.tmLanguage.json -g test/grammars/php-html.tmLanguage.json -g test/grammars/css.tmLanguage.json -g test/grammars/JavaScript.tmLanguage.json -g syntaxes/lte.tmLanguage.json \"test/cases/*.test.lte\"",
+    "test": "node --test test/unit/annotations.test.js test/unit/cli.test.js && vscode-tmgrammar-test -g test/grammars/html.tmLanguage.json -g test/grammars/php.tmLanguage.json -g test/grammars/php-html.tmLanguage.json -g test/grammars/css.tmLanguage.json -g test/grammars/JavaScript.tmLanguage.json -g syntaxes/lte.tmLanguage.json \"test/cases/*.test.lte\"",
     "package": "vsce package --no-dependencies"
   },
   "devDependencies": {
