@@ -68,4 +68,23 @@ function findProjectRoot(start, exists) {
     return null;
 }
 
-module.exports = { parseAnnotations, findProjectRoot, decode };
+/**
+ * What to underline for an error at a column (from 0): the directive there, or
+ * the text up to the next space. An error without a column gets the whole line.
+ *
+ * @param {string} text   The line
+ * @param {number} column
+ * @returns {[number, number]}
+ */
+function underline(text, column) {
+    const rest = text.slice(column);
+    if (/^\s*$/.test(rest)) {
+        return [column, column + 1];
+    }
+    if (/^\s/.test(rest)) {
+        return [column + rest.search(/\S/), text.trimEnd().length];
+    }
+    return [column, column + /^(@\w+|\S+)/.exec(rest)[0].length];
+}
+
+module.exports = { parseAnnotations, findProjectRoot, decode, underline };

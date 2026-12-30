@@ -47,7 +47,10 @@ Command palette: **Luany LTE: Validate views**.
 |---|---|---|
 | `luanyLte.validate.enabled` | `true` | Turn editor validation on/off |
 | `luanyLte.validate.bootApp` | `false` | Boot the app so provider-registered directives are known (slower) |
-| `luanyLte.cliPath` | `""` | `luany` executable; empty = `vendor/bin/luany`, then `luany` on PATH |
+| `luanyLte.cliPath` | `""` | `luany` executable; empty = `vendor/bin/luany`, then the global one |
+| `luanyLte.phpPath` | `""` | PHP executable, e.g. `C:\xampp\php\php.exe`; empty = `php` on PATH, then the one of XAMPP |
+
+The project needs luany/lte 1.2 or later. Nothing underlined? Open **View → Output → Luany LTE**: it shows the result of every check.
 
 
 

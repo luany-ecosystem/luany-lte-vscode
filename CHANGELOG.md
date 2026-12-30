@@ -6,6 +6,17 @@ All notable changes to this project will be documented in this file.
 
 ## [2.0.0] — Unreleased
 
+### Added
+- **Setting `luanyLte.phpPath`.** Without it, PHP is found on PATH or, on Windows, in XAMPP. The global CLI is also found in the folder of Composer when PATH does not have it.
+- The **Luany LTE** output channel shows the result of every check.
+
+### Changed
+- An error underlines the whole directive, not one character.
+- The warnings say what is missing (PHP, the CLI, or a newer luany/lte) and have a button to the setting. Without PHP they asked to install the CLI.
+
+### Fixed
+- Checks work in a project whose path has spaces, on Windows.
+
 ### Removed
 - **Portuguese**, like Luany 2.0: the Portuguese directives (`@se`, `@paracada`…) with their snippets, and `.lphp` files. For a project in Portuguese, on Luany 1.x, install version 1.4.0: in the Extensions view, **Install Specific Version…**, then turn off Auto Update.
 
