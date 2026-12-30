@@ -141,7 +141,7 @@ Projects with `'syntax' => 'pt'` (LTE 1.4) can write `@se`, `@paracada`, `@secao
 
 ---
 
-## Luany em Português — `.lphp` (experimental)
+## Luany em Português — `.lphp`
 
 PHP with Portuguese keywords (`se`, `paracada`, `retornar`, `classe`…), compiled by [`luany/lphp`](https://github.com/luany-ecosystem/luany-lphp) into the `.php` next to each `.lphp`.
 
