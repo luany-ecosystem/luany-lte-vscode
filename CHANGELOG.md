@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2.0.0] — Unreleased
+
+### Removed
+- **Portuguese**, like Luany 2.0: the Portuguese directives (`@se`, `@paracada`…) with their snippets, and `.lphp` files. For a project in Portuguese, on Luany 1.x, install version 1.4.0: in the Extensions view, **Install Specific Version…**, then turn off Auto Update.
+
+---
+
 ## [1.4.0] — 2026-12-04
 
 ### Added
